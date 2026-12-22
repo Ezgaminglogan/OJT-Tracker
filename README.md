@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/cover.png" alt="OJT Tracker: time in, time out, and your Daily Time Record fills itself in. Three phones show the Records, Today and Form 48 screens.">
+  <img src="docs/images/cover.png" alt="OJT Tracker: time in, time out, and your Daily Time Record fills itself in. Developed by Logan M. Panucat. Three phones show the Records, Today and Form 48 screens.">
 </p>
 
 <p align="center">
