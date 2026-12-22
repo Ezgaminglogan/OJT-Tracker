@@ -3,6 +3,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Ezgaminglogan/OJT-Tracker/releases/latest"><img src="docs/images/download.svg" width="260" height="60" alt="Download APK"></a><br>
+  <sub>For Android 7 or newer</sub>
+</p>
+
+<p align="center">
   <img alt="Android 7 or newer" src="https://img.shields.io/badge/Android-7%2B-0E4A47?logo=android&logoColor=F5A623">
   <img alt=".NET 10 MAUI Blazor Hybrid" src="https://img.shields.io/badge/.NET_10-MAUI_Blazor_Hybrid-0E4A47?logo=dotnet&logoColor=F5A623">
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-0E4A47?logo=tailwindcss&logoColor=F5A623">
