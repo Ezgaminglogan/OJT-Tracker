@@ -6,22 +6,38 @@
 @if (_settings is not null)
 {
     <form class="mx-auto grid max-w-5xl gap-8 p-5 md:p-8 lg:grid-cols-2" @onsubmit="Save">
-        <fieldset class="flex flex-col gap-4">
-            <legend class="mb-2 text-lg font-bold text-pine">Your details</legend>
-            <label class="block text-sm font-medium">
-                Full name
-                <input class="field" maxlength="60" autocomplete="name" @bind="_settings.Name" />
-            </label>
-            <label class="block text-sm font-medium">
-                In-charge
-                <input class="field" maxlength="60" @bind="_settings.InCharge" />
-                <span class="mt-1 block font-normal text-ink/75">The person who signs your Form 48.</span>
-            </label>
-            <label class="block text-sm font-medium">
-                Required OJT hours
-                <input type="number" inputmode="numeric" min="1" max="10000" class="field" @bind="_settings.RequiredHours" />
-            </label>
-        </fieldset>
+        <div class="flex flex-col gap-8">
+            <fieldset class="flex flex-col gap-4">
+                <legend class="mb-2 text-lg font-bold text-pine">Your details</legend>
+                <label class="block text-sm font-medium">
+                    Full name
+                    <input class="field" maxlength="60" autocomplete="name" @bind="_settings.Name" />
+                </label>
+                <label class="block text-sm font-medium">
+                    In-charge
+                    <input class="field" maxlength="60" @bind="_settings.InCharge" />
+                    <span class="mt-1 block font-normal text-ink/75">The person who signs your Form 48.</span>
+                </label>
+                <label class="block text-sm font-medium">
+                    Required OJT hours
+                    <input type="number" inputmode="numeric" min="1" max="10000" class="field" @bind="_settings.RequiredHours" />
+                </label>
+            </fieldset>
+            <fieldset>
+                <legend class="mb-2 text-lg font-bold text-pine">Include minutes?</legend>
+                <div class="divide-y divide-pine/20 rounded-lg border border-ink/50">
+                    @foreach (var (step, label, example) in MinuteSteps)
+                    {
+                        <label class="flex min-h-14 items-center gap-3 px-3 py-2">
+                            <input type="radio" name="minutes" class="size-5 shrink-0 accent-pine" checked="@(_settings.MinuteStep == step)" @onchange="() => _settings.MinuteStep = step" />
+                            <span class="flex-1 font-medium">@label</span>
+                            <span class="text-sm text-ink/75">@example</span>
+                        </label>
+                    }
+                </div>
+                <p class="mt-2 text-sm text-ink/75">Your hours and Form 48 use the counted times. The actual times are kept, so you can change this later.</p>
+            </fieldset>
+        </div>
 
         <div class="flex flex-col gap-8">
             <fieldset class="grid grid-cols-2 gap-4">
@@ -49,6 +65,13 @@
 }
 
 @code {
+    private static readonly (int Step, string Label, string Example)[] MinuteSteps =
+    [
+        (1, "Yes, every minute", "7:22 stays 7:22"),
+        (15, "No, nearest 15 minutes", "7:22 counts as 7:15"),
+        (30, "No, nearest 30 minutes", "7:22 counts as 7:30"),
+    ];
+
     private OjtSettings? _settings;
     private string? _message;
     private bool _isProblem;

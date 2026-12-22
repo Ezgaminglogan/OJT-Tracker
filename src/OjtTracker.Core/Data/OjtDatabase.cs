@@ -60,8 +60,8 @@ public class OjtDatabase
 
     public async Task<int> GetTotalRenderedAsync()
     {
-        await _ready.Value;
-        return (await _connection.Table<DayRecord>().ToListAsync()).Sum(DtrCalculator.Rendered);
+        var step = (await GetSettingsAsync()).MinuteStep;
+        return (await _connection.Table<DayRecord>().ToListAsync()).Sum(day => DtrCalculator.Rendered(DtrCalculator.Counted(day, step)));
     }
 
     public async Task<OjtSettings> GetSettingsAsync()
@@ -75,6 +75,8 @@ public class OjtDatabase
     {
         if (s.RequiredHours is < 1 or > 10_000)
             return "Required hours must be between 1 and 10,000.";
+        if (s.MinuteStep is not (1 or 15 or 30))
+            return "Choose how minutes are counted.";
         if (OfficialHoursProblem(s.RegularAmIn, s.RegularAmOut, s.RegularPmIn, s.RegularPmOut) is { } regular)
             return $"Regular days: {regular}";
         if (OfficialHoursProblem(s.SaturdayAmIn, s.SaturdayAmOut, s.SaturdayPmIn, s.SaturdayPmOut) is { } saturday)

@@ -1,5 +1,6 @@
 using OjtTracker.Core.Data;
 using OjtTracker.Core.Models;
+using SQLite;
 
 namespace OjtTracker.Core.Tests.Data;
 
@@ -89,8 +90,33 @@ public sealed class OjtDatabaseTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_total_follows_the_minutes_setting()
+    {
+        await _db.SaveDayAsync(new DayRecord { Date = "2026-12-21", AmIn = 473, AmOut = 724 }); // 7:53 to 12:04
+        Assert.Equal(251, await _db.GetTotalRenderedAsync());
+
+        await _db.SaveSettingsAsync(new OjtSettings { MinuteStep = 15 });
+        Assert.Equal(240, await _db.GetTotalRenderedAsync());
+        Assert.Equal(473, (await _db.GetDayAsync(new DateOnly(2026, 12, 21))).AmIn);
+    }
+
+    [Fact]
+    public async Task Settings_saved_by_version_1_0_still_open_and_count_every_minute()
+    {
+        var old = new SQLiteAsyncConnection(_path);
+        await old.ExecuteAsync("CREATE TABLE OjtSettings (Id integer primary key not null, Name varchar, InCharge varchar, RequiredHours integer)");
+        await old.ExecuteAsync("INSERT INTO OjtSettings VALUES (1, 'Sample Trainee', '', 300)");
+        await old.CloseAsync();
+
+        var settings = await _db.GetSettingsAsync();
+        Assert.Equal(("Sample Trainee", 300, 1), (settings.Name, settings.RequiredHours, settings.MinuteStep));
+        Assert.Null(await _db.SaveSettingsAsync(settings));
+    }
+
+    [Fact]
     public async Task Bad_settings_are_refused()
     {
+        Assert.NotNull(await _db.SaveSettingsAsync(new OjtSettings { MinuteStep = 0 }));
         Assert.NotNull(await _db.SaveSettingsAsync(new OjtSettings { RequiredHours = 0 }));
         Assert.NotNull(await _db.SaveSettingsAsync(new OjtSettings { RegularAmOut = null }));
         Assert.NotNull(await _db.SaveSettingsAsync(new OjtSettings { SaturdayAmIn = 480 }));

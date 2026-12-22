@@ -34,13 +34,13 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await Load(_month);
         _settings = await Database.GetSettingsAsync();
+        await Load(_month);
     }
 
     private async Task Load(DateOnly month)
     {
-        _days = await Database.GetMonthAsync(month.Year, month.Month);
+        _days = (await Database.GetMonthAsync(month.Year, month.Month)).ConvertAll(day => DtrCalculator.Counted(day, _settings!.MinuteStep));
         _month = month;
     }
 

@@ -9,7 +9,25 @@
 </head>
 <body>
     <div id="app"></div>
-    <div id="blazor-error-ui" role="alert" style="display:none; position:fixed; inset:auto 0 0 0; padding:1rem; background:#f5a623; color:#10272b">
+    <div id="splash" onclick="this.remove()">
+        <div class="splash-logo">
+            <svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle r="206" fill="currentColor" fill-opacity=".05" stroke="none" />
+                <circle r="190" pathLength="360" stroke-width="10" stroke-dasharray=".7 5.3" stroke-dashoffset=".35" stroke-opacity=".3" />
+                <circle r="185" pathLength="360" stroke-width="20" stroke-dasharray="1.4 28.6" stroke-dashoffset=".7" stroke-opacity=".7" />
+                <circle r="250" stroke-opacity=".12" stroke-width="2" />
+                <circle r="298" stroke-opacity=".07" stroke-width="2" />
+            </svg>
+            <img src="images/logo.svg" alt="" />
+            <p>OJT Tracker</p>
+        </div>
+        <div class="splash-card">
+            <p>Developed by <strong>Logan M. Panucat</strong></p>
+            <a class="button button-primary" href="https://portfolio-665c.vercel.app/"><img src="images/portfolio.svg" alt="" />Portfolio</a>
+            <a class="button button-primary" href="https://github.com/ezgaminglogan"><img src="images/github.svg" alt="" />GitHub</a>
+        </div>
+    </div>
+    <div id="blazor-error-ui" role="alert" style="display:none; z-index:20; position:fixed; inset:auto 0 0 0; padding:1rem; background:#f5a623; color:#10272b">
         Something went wrong. Your saved records are safe.
         <a href="" class="reload" style="font-weight:700; text-decoration:underline">Reload the app</a>
     </div>

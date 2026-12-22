@@ -10,6 +10,7 @@ public class TimeTextTests
     [InlineData(485, "8:05")]
     [InlineData(720, "12:00")]
     [InlineData(1020, "5:00")]
+    [InlineData(1440, "12:00")] // 11:53 PM counted to the nearest quarter hour
     public void Clock_uses_twelve_hour_time(int? minutes, string expected) =>
         Assert.Equal(expected, TimeText.Clock(minutes));
 

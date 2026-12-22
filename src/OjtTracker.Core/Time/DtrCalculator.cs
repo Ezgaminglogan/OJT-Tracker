@@ -7,6 +7,21 @@ public static class DtrCalculator
 {
     private const int Noon = 12 * 60;
 
+    /// <summary>A copy of the day with its times moved to the nearest step, as they count on Form 48.</summary>
+    public static DayRecord Counted(DayRecord day, int step)
+    {
+        int? Nearest(int? time) => (time + step / 2) / step * step;
+        return new()
+        {
+            Date = day.Date,
+            Note = day.Note,
+            AmIn = Nearest(day.AmIn),
+            AmOut = Nearest(day.AmOut),
+            PmIn = Nearest(day.PmIn),
+            PmOut = Nearest(day.PmOut),
+        };
+    }
+
     /// <summary>Minutes actually worked, from each arrival to its departure.</summary>
     public static int Rendered(DayRecord day) =>
         Length(day.AmIn, day.AmOut) + Length(day.PmIn, day.PmOut);

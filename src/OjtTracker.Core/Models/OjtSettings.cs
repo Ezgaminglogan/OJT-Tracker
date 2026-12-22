@@ -12,6 +12,9 @@ public class OjtSettings
     public string InCharge { get; set; } = "";
     public int RequiredHours { get; set; } = 486;
 
+    /// <summary>Times count to the nearest 1, 15 or 30 minutes.</summary>
+    public int MinuteStep { get; set; } = 1;
+
     public int? RegularAmIn { get; set; } = 8 * 60;
     public int? RegularAmOut { get; set; } = 12 * 60;
     public int? RegularPmIn { get; set; } = 13 * 60;

@@ -15,11 +15,20 @@
 
     <ApplicationTitle>OJT Tracker</ApplicationTitle>
     <ApplicationId>com.ojttracker.app</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <!-- One APK for 64-bit and 32-bit phones. -->
     <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release'">android-arm64;android-arm</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <!-- Signs with the release key when OJT_KEYSTORE is set. Without it, Android's debug key is used. -->
+  <PropertyGroup Condition="'$(OJT_KEYSTORE)' != ''">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(OJT_KEYSTORE)</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>ojt-tracker</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>env:OJT_KEYSTORE_PASSWORD</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>env:OJT_KEYSTORE_PASSWORD</AndroidSigningKeyPass>
   </PropertyGroup>
 
   <ItemGroup>

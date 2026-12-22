@@ -24,5 +24,5 @@ public static class TimeText
     public static int? FromInput(string? value) =>
         TimeOnly.TryParse(value, Culture, out var time) ? time.Hour * 60 + time.Minute : null;
 
-    private static TimeOnly At(int minutes) => new(minutes / 60, minutes % 60);
+    private static TimeOnly At(int minutes) => new(minutes / 60 % 24, minutes % 60);
 }

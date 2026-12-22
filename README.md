@@ -45,7 +45,7 @@ OJT Tracker is an offline Android app for students recording their on-the-job tr
     <td><img src="docs/images/icons/done.svg" width="48" height="48" alt=""></td>
     <td><strong>See what's left</strong><br>A progress bar shows the hours you've completed and how many remain.</td>
     <td><img src="docs/images/icons/settings.svg" width="48" height="48" alt=""></td>
-    <td><strong>Your own schedule</strong><br>Set your required hours and official hours, with separate hours for Saturdays.</td>
+    <td><strong>Your own schedule</strong><br>Set your required hours, official hours, and whether times count by the minute or to the nearest 15 or 30.</td>
   </tr>
 </table>
 
@@ -81,6 +81,7 @@ The layout adapts to small phones, landscape and tablets:
 | | Rule |
 |---|---|
 | **Rendered hours** | The actual time from each arrival to its departure, including time outside official hours. |
+| **Minutes** | Every minute counts, unless you choose the nearest 15 or 30 minutes in Settings. The actual times are always kept. |
 | **Undertime** | The official time you were not present. Staying late does not cancel it. |
 | **Weekends** | Sundays never have undertime. Saturdays have it only if you set official hours for them. |
 | **Days with no times** | No undertime is shown, so add a note for absences. |
@@ -110,7 +111,14 @@ Build the APK. This also runs bun to build the styles, scripts and icons:
 dotnet publish src/OjtTracker -c Release
 ```
 
-Copy `com.ojttracker.app-Signed.apk` from `src/OjtTracker/bin/Release/net10.0-android/publish/` to your phone and open it. It is signed with a debug key, which is fine for your own phone but not for Google Play.
+Copy `com.ojttracker.app-Signed.apk` from `src/OjtTracker/bin/Release/net10.0-android/publish/` to your phone and open it. It is signed with a debug key, which is fine for your own phone.
+
+To sign with your own key instead, create one with the alias `ojt-tracker`, then set these before building. Keep the keystore outside this folder, and back it up: without it you can't update an app you've already shared.
+
+```powershell
+$env:OJT_KEYSTORE = "C:\path\to\your.keystore"
+$env:OJT_KEYSTORE_PASSWORD = "your password"
+```
 
 > [!TIP]
 > If the app looks unstyled on an older phone, update **Android System WebView** in the Play Store.

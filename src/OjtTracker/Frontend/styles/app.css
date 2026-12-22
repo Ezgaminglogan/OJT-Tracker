@@ -36,6 +36,29 @@
 /* Phones held sideways. */
 @custom-variant short (@media (max-height: 30rem));
 
+/* Covers the app while it loads, then for two more seconds. The logo sits where Android's launch screen puts it,
+   on a clock dial, and the credits come up as a time card. */
+#splash {
+  @apply fixed inset-0 z-10 grid grid-cols-1 grid-rows-[1fr_auto_1fr] justify-items-center overflow-hidden bg-pine px-4 text-mist print:hidden;
+
+  .splash-logo { @apply relative row-start-2 short:mt-3; }
+  .splash-logo img { @apply relative size-48 short:size-20; }
+  .splash-logo svg { @apply absolute top-1/2 left-1/2 size-150 max-w-none -translate-1/2 short:size-80; }
+  .splash-logo p { @apply absolute inset-x-0 top-full mt-2 flex justify-center text-3xl font-extrabold whitespace-nowrap short:mt-1 short:text-2xl; }
+  .splash-card { @apply relative row-start-3 mt-16 mb-4 grid w-full max-w-sm grid-cols-2 gap-3 self-end rounded-t-md rounded-b-2xl border-t-8 border-amber bg-mist p-4 text-ink short:mt-11 short:mb-2 short:max-w-2xl short:grid-cols-[1fr_auto_auto] short:items-center short:py-2; }
+  .splash-card p { @apply col-span-2 text-sm short:col-span-1; }
+  .splash-card strong { @apply block text-2xl font-extrabold text-pine; }
+  .splash-card img { @apply size-6; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .splash-logo svg { animation: splash-dial 0.6s ease-out; }
+  .splash-card { animation: splash-card 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes splash-dial { from { opacity: 0; rotate: -30deg; } }
+@keyframes splash-card { from { transform: translateY(120%); } }
+#app:not(:empty) ~ #splash { animation: splash-out 0.3s 2s forwards; }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+
 /* Condensed numerals: stamped times, and Form 48 columns that must fit a phone. */
 @utility condensed {
   font-stretch: 72%;

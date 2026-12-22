@@ -67,7 +67,8 @@
     protected override async Task OnParametersSetAsync()
     {
         _month = DateOnly.TryParseExact(Month, "yyyy-MM", out var month) ? month : MonthPicker.Current;
-        _days = (await Database.GetMonthAsync(_month.Year, _month.Month)).ToDictionary(d => d.Date);
+        var step = (await Database.GetSettingsAsync()).MinuteStep;
+        _days = (await Database.GetMonthAsync(_month.Year, _month.Month)).ToDictionary(d => d.Date, d => DtrCalculator.Counted(d, step));
     }
 
     private void Show(DateOnly month) => Navigation.NavigateTo($"records?month={month:yyyy-MM}", replace: true);

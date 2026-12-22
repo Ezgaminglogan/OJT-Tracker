@@ -6,15 +6,15 @@ const out = "wwwroot";
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 // Icons become C#, not an SVG sprite: Android's web view does not load <use href="file.svg#id">.
+const shape = async (name) => {
+  const { default: nodes } = await import(`@hugeicons/core-free-icons/${name}`);
+  return nodes.map(([tag, { key, ...attrs }]) => {
+    const text = Object.entries(attrs).map(([k, v]) => `${kebab(k)}="${v}"`).join(" ");
+    return `<${tag} ${text}/>`;
+  }).join("");
+};
 const shapes = await Promise.all(
-  Object.entries(icons).map(async ([id, name]) => {
-    const { default: nodes } = await import(`@hugeicons/core-free-icons/${name}`);
-    const svg = nodes.map(([tag, { key, ...attrs }]) => {
-      const text = Object.entries(attrs).map(([k, v]) => `${kebab(k)}="${v}"`).join(" ");
-      return `<${tag} ${text}/>`;
-    });
-    return `        ["${id}"] = """${svg.join("")}""",`;
-  }),
+  Object.entries(icons).map(async ([id, name]) => `        ["${id}"] = """${await shape(name)}""",`),
 );
 await Bun.write(
   "Components/Shared/IconShapes.g.cs",
@@ -34,6 +34,14 @@ ${shapes.join("\n")}
 const font = "node_modules/@fontsource-variable/archivo";
 await Bun.write(`${out}/fonts/archivo.woff2`, Bun.file(`${font}/files/archivo-latin-wdth-normal.woff2`));
 await Bun.write(`${out}/fonts/archivo-LICENSE.txt`, Bun.file(`${font}/LICENSE`));
+
+// The splash is plain HTML, shown before any C# runs, so its images are files.
+await Bun.write(`${out}/images/logo.svg`, Bun.file("Resources/Splash/splash.svg"));
+for (const [file, name] of [["portfolio", "Briefcase01Icon"], ["github", "GithubIcon"]])
+  await Bun.write(
+    `${out}/images/${file}.svg`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" color="#f3f8f5">${await shape(name)}</svg>\n`,
+  );
 
 const js = await Bun.build({ entrypoints: ["Frontend/scripts/app.js"], outdir: `${out}/js`, format: "iife", minify: true });
 if (!js.success) throw new AggregateError(js.logs, "JavaScript build failed");

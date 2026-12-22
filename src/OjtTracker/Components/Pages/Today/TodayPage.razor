@@ -29,7 +29,7 @@
                     <Notice Text="No morning departure yet. If you forgot it, tap the card to fill it in before timing out." IsProblem="true" />
                 }
             </div>
-            <TimeCard @ref="_card" Day="_day" Next="_next" />
+            <TimeCard @ref="_card" Day="DtrCalculator.Counted(_day, _settings.MinuteStep)" Next="_next" />
             <div class="mt-5"><HoursProgress Rendered="_total" Required="_settings.RequiredHours * 60" /></div>
         </div>
     }
@@ -80,7 +80,7 @@
             var problem = await Database.SaveDayAsync(_day!);
             _isProblem = problem is not null;
             if (!_isProblem) _undo = punch;
-            _message = problem ?? $"{(IsArrival(punch) ? "Timed in" : "Timed out")} at {TimeText.ClockWithPeriod(now)}";
+            _message = problem ?? $"{(IsArrival(punch) ? "Timed in" : "Timed out")} at {TimeText.ClockWithPeriod(now)}{CountedAs(now)}";
             await Refresh();
             if (!_isProblem) _card?.Stamp(punch);
         }
@@ -88,6 +88,12 @@
         {
             _busy = false;
         }
+    }
+
+    private string CountedAs(int time)
+    {
+        var counted = DtrCalculator.Counted(new() { AmIn = time }, _settings!.MinuteStep).AmIn!.Value;
+        return counted == time ? "" : $", counted as {TimeText.ClockWithPeriod(counted)}";
     }
 
     private async Task Undo()

@@ -67,6 +67,32 @@ public class DtrCalculatorTests
     public void Sunday_never_has_undertime() =>
         Assert.Equal(0, DtrCalculator.Undertime(Day(Sunday, At(9), At(10)), new(), Later));
 
+    [Theory]
+    [InlineData(1, 7, 22, 7, 22)]
+    [InlineData(15, 7, 22, 7, 15)]
+    [InlineData(15, 7, 7, 7, 0)]
+    [InlineData(15, 7, 8, 7, 15)]
+    [InlineData(15, 7, 53, 8, 0)]
+    [InlineData(30, 7, 14, 7, 0)]
+    [InlineData(30, 7, 22, 7, 30)]
+    [InlineData(30, 7, 45, 8, 0)]
+    public void Times_count_to_the_nearest_step(int step, int hour, int minute, int countedHour, int countedMinute) =>
+        Assert.Equal(At(countedHour, countedMinute), DtrCalculator.Counted(Day(Monday, At(hour, minute)), step).AmIn);
+
+    [Fact]
+    public void Counting_leaves_the_recorded_day_alone()
+    {
+        var day = Day(Monday, At(7, 53), At(12, 4), At(12, 56), At(17, 22));
+        day.Note = "Field work";
+
+        var counted = DtrCalculator.Counted(day, 15);
+
+        Assert.Equal((At(8), At(12), At(13), At(17, 15)), (counted.AmIn, counted.AmOut, counted.PmIn, counted.PmOut));
+        Assert.Equal((Monday, "Field work"), (counted.Date, counted.Note));
+        Assert.Equal((At(7, 53), At(17, 22)), (day.AmIn, day.PmOut));
+        Assert.Null(DtrCalculator.Counted(Day(Monday, At(8)), 15).AmOut);
+    }
+
     [Fact]
     public void Punches_follow_the_four_columns()
     {
