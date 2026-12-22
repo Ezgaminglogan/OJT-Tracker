@@ -1,0 +1,79 @@
+@page "/records"
+@inject OjtDatabase Database
+@inject NavigationManager Navigation
+
+<PageHeader Title="Records">
+    <MonthPicker Month="_month" MonthChanged="Show" />
+</PageHeader>
+
+@if (_days is not null)
+{
+    <div class="mx-auto max-w-5xl p-5 md:p-8">
+        <p class="mb-4">
+            <strong class="condensed text-2xl font-bold text-pine">@TimeText.Duration(_days.Values.Sum(DtrCalculator.Rendered))</strong> this month.
+            Tap a day to add or correct it.
+        </p>
+        <ul class="grid gap-x-8 lg:grid-cols-2">
+            @for (var date = LastShown; date >= _month; date = date.AddDays(-1))
+            {
+                var key = OjtDatabase.Key(date);
+                var day = _days.GetValueOrDefault(key);
+                <li class="border-b border-pine/20">
+                    <a href="records/@key" class="flex min-h-16 items-center gap-4 py-2">
+                        <span class="w-10 text-center">
+                            <span class="condensed block text-2xl/6 font-bold @(day is null ? "text-ink/60" : "text-pine")">@date.Day</span>
+                            <span class="text-xs">@date.ToString("ddd")</span>
+                        </span>
+                        <span class="min-w-0 flex-1 text-sm">
+                            @if (day is null)
+                            {
+                                <span class="text-ink/70">No record</span>
+                            }
+                            else
+                            {
+                                <span class="condensed block text-base">@Sessions(day)</span>
+                                <span class="block truncate text-ink/75">@day.Note</span>
+                            }
+                        </span>
+                        @if (day is { HasTimes: true })
+                        {
+                            <strong class="condensed text-lg">@TimeText.Duration(DtrCalculator.Rendered(day))</strong>
+                        }
+                        <Icon Name="next" Class="size-5 shrink-0 text-ink/50" />
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    /// <summary>Shown month as yyyy-MM, kept in the address so Back returns to it.</summary>
+    [SupplyParameterFromQuery(Name = "month")] public string? Month { get; set; }
+
+    private DateOnly _month;
+    private Dictionary<string, DayRecord>? _days;
+
+    private DateOnly LastShown
+    {
+        get
+        {
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            var end = _month.AddMonths(1).AddDays(-1);
+            return end < today ? end : today;
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _month = DateOnly.TryParseExact(Month, "yyyy-MM", out var month) ? month : MonthPicker.Current;
+        _days = (await Database.GetMonthAsync(_month.Year, _month.Month)).ToDictionary(d => d.Date);
+    }
+
+    private void Show(DateOnly month) => Navigation.NavigateTo($"records?month={month:yyyy-MM}", replace: true);
+
+    private static string Sessions(DayRecord day) => string.Join(", ",
+        new[] { (day.AmIn, day.AmOut), (day.PmIn, day.PmOut) }
+            .Where(s => s.Item1 is not null)
+            .Select(s => $"{TimeText.Clock(s.Item1)} to {(s.Item2 is null ? "?" : TimeText.Clock(s.Item2))}"));
+}

@@ -1,0 +1,8 @@
+@inherits LayoutComponentBase
+
+<div class="flex h-dvh flex-col-reverse sm:flex-row print:block print:h-auto">
+    <NavBar />
+    <main class="min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible">
+        @Body
+    </main>
+</div>

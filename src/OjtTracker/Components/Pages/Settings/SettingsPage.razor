@@ -1,0 +1,63 @@
+@page "/settings"
+@inject OjtDatabase Database
+
+<PageHeader Title="Settings" />
+
+@if (_settings is not null)
+{
+    <form class="mx-auto grid max-w-5xl gap-8 p-5 md:p-8 lg:grid-cols-2" @onsubmit="Save">
+        <fieldset class="flex flex-col gap-4">
+            <legend class="mb-2 text-lg font-bold text-pine">Your details</legend>
+            <label class="block text-sm font-medium">
+                Full name
+                <input class="field" maxlength="60" autocomplete="name" @bind="_settings.Name" />
+            </label>
+            <label class="block text-sm font-medium">
+                In-charge
+                <input class="field" maxlength="60" @bind="_settings.InCharge" />
+                <span class="mt-1 block font-normal text-ink/75">The person who signs your Form 48.</span>
+            </label>
+            <label class="block text-sm font-medium">
+                Required OJT hours
+                <input type="number" inputmode="numeric" min="1" max="10000" class="field" @bind="_settings.RequiredHours" />
+            </label>
+        </fieldset>
+
+        <div class="flex flex-col gap-8">
+            <fieldset class="grid grid-cols-2 gap-4">
+                <legend class="mb-2 text-lg font-bold text-pine">Official hours, Monday to Friday</legend>
+                <TimeField Label="Morning arrival" @bind-Value="_settings.RegularAmIn" />
+                <TimeField Label="Morning departure" @bind-Value="_settings.RegularAmOut" />
+                <TimeField Label="Afternoon arrival" @bind-Value="_settings.RegularPmIn" />
+                <TimeField Label="Afternoon departure" @bind-Value="_settings.RegularPmOut" />
+            </fieldset>
+            <fieldset class="grid grid-cols-2 gap-4">
+                <legend class="mb-2 text-lg font-bold text-pine">Official hours, Saturday</legend>
+                <p class="col-span-2 text-sm text-ink/75">Leave these blank if you have no Saturday duty.</p>
+                <TimeField Label="Morning arrival" @bind-Value="_settings.SaturdayAmIn" />
+                <TimeField Label="Morning departure" @bind-Value="_settings.SaturdayAmOut" />
+                <TimeField Label="Afternoon arrival" @bind-Value="_settings.SaturdayPmIn" />
+                <TimeField Label="Afternoon departure" @bind-Value="_settings.SaturdayPmOut" />
+            </fieldset>
+        </div>
+
+        <div class="flex flex-col gap-3 lg:col-span-2">
+            <Notice Text="@_message" IsProblem="_isProblem" />
+            <button type="submit" class="button button-primary w-full md:w-auto md:self-start">Save settings</button>
+        </div>
+    </form>
+}
+
+@code {
+    private OjtSettings? _settings;
+    private string? _message;
+    private bool _isProblem;
+
+    protected override async Task OnInitializedAsync() => _settings = await Database.GetSettingsAsync();
+
+    private async Task Save()
+    {
+        var problem = await Database.SaveSettingsAsync(_settings!);
+        (_message, _isProblem) = (problem ?? "Settings saved", problem is not null);
+    }
+}

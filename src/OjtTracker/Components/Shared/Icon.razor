@@ -1,0 +1,7 @@
+@* HugeIcons, listed in Frontend/icons.json and built by Frontend/build.js. *@
+<svg class="@Class" viewBox="0 0 24 24" fill="none" aria-hidden="true">@((MarkupString)IconShapes.All[Name])</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string Class { get; set; } = "size-6";
+}

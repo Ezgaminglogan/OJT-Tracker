@@ -1,0 +1,24 @@
+<nav aria-label="Main" class="shrink-0 bg-pine text-mist sm:w-24 print:hidden">
+    <ul class="mx-auto flex max-w-lg justify-around sm:h-full sm:flex-col sm:justify-center sm:gap-2">
+        @foreach (var (href, icon, label) in Items)
+        {
+            <li class="flex-1 sm:flex-none">
+                <NavLink href="@href" Match="@(href == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="text-amber"
+                         class="flex min-h-16 flex-col items-center justify-center gap-1 text-sm font-medium -outline-offset-4!">
+                    <Icon Name="@icon" />
+                    @label
+                </NavLink>
+            </li>
+        }
+    </ul>
+</nav>
+
+@code {
+    private static readonly (string Href, string Icon, string Label)[] Items =
+    [
+        ("", "clock", "Today"),
+        ("records", "calendar", "Records"),
+        ("form-48", "form", "Form 48"),
+        ("settings", "settings", "Settings"),
+    ];
+}

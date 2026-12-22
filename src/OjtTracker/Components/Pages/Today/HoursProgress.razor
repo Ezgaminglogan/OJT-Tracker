@@ -1,0 +1,28 @@
+@inject IJSRuntime JS
+
+<section aria-label="OJT hours">
+    <p class="flex items-baseline justify-between gap-4">
+        <span><strong class="condensed text-3xl font-bold text-pine">@TimeText.Duration(Rendered)</strong> of @TimeText.Duration(Required)</span>
+        <span class="text-sm">@(Left > 0 ? $"{TimeText.Duration(Left)} left" : "Completed")</span>
+    </p>
+    <div role="progressbar" aria-label="OJT hours completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Percent"
+         class="mt-2 h-3 overflow-hidden rounded-full bg-pine/15">
+        <div @ref="_bar" class="h-full origin-left rounded-full bg-pine transition-[width] duration-500" style="width:@Percent%"></div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public int Rendered { get; set; }
+    [Parameter, EditorRequired] public int Required { get; set; }
+
+    private ElementReference _bar;
+
+    private int Left => Required - Rendered;
+    private int Percent => (int)Math.Min(100, Rendered * 100L / Required);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await JS.InvokeVoidAsync("ojt.grow", _bar);
+    }
+}

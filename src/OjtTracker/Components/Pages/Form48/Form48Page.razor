@@ -1,0 +1,48 @@
+@page "/form-48"
+@inject OjtDatabase Database
+@inject FormPrinter Printer
+
+<PageHeader Title="Form 48">
+    <div class="flex flex-wrap items-center justify-between gap-x-6">
+        <div class="min-w-64 flex-1"><MonthPicker Month="_month" MonthChanged="Load" /></div>
+        <button type="button" class="button mt-3 bg-amber text-ink max-md:w-full" @onclick="Print">
+            <Icon Name="print" />
+            Print or save PDF
+        </button>
+    </div>
+</PageHeader>
+
+@if (_settings is not null)
+{
+    <div class="mx-auto max-w-md p-4 md:p-8 print:grid print:max-w-none print:grid-cols-2 print:gap-[12mm] print:p-0">
+        @if (_settings.Name == "")
+        {
+            <a href="settings" class="mb-4 block print:hidden"><Notice Text="Add your name and in-charge in Settings to complete the form." IsProblem="true" /></a>
+        }
+        <DtrSheet Month="_month" Days="_days" Settings="_settings" />
+        @* The paper form carries two copies side by side. *@
+        <div class="hidden print:block" aria-hidden="true">
+            <DtrSheet Month="_month" Days="_days" Settings="_settings" />
+        </div>
+    </div>
+}
+
+@code {
+    private DateOnly _month = MonthPicker.Current;
+    private List<DayRecord> _days = [];
+    private OjtSettings? _settings;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load(_month);
+        _settings = await Database.GetSettingsAsync();
+    }
+
+    private async Task Load(DateOnly month)
+    {
+        _days = await Database.GetMonthAsync(month.Year, month.Month);
+        _month = month;
+    }
+
+    private void Print() => Printer.Print($"DTR {_month:yyyy-MM}");
+}

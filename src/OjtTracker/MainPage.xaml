@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:OjtTracker.Components"
+             x:Class="OjtTracker.MainPage"
+             BackgroundColor="#0E4A47"
+             SafeAreaEdges="All">
+
+    <BlazorWebView x:Name="WebView" HostPage="wwwroot/index.html" BackgroundColor="#0E4A47">
+        <BlazorWebView.RootComponents>
+            <RootComponent Selector="#app" ComponentType="{x:Type components:Routes}" />
+        </BlazorWebView.RootComponents>
+    </BlazorWebView>
+
+</ContentPage>

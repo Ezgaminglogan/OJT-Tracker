@@ -1,0 +1,74 @@
+@page "/records/{Date}"
+@inject OjtDatabase Database
+@inject IJSRuntime JS
+
+<PageHeader Title="@_date.ToString("dddd, d MMMM yyyy")" />
+
+@if (_day is not null)
+{
+    <form class="mx-auto flex max-w-lg flex-col gap-6 p-5 md:p-8" @onsubmit="Save">
+        <fieldset class="grid grid-cols-2 gap-4">
+            <legend class="mb-2 text-lg font-bold text-pine">Morning</legend>
+            <TimeField Label="Arrival" @bind-Value="_day.AmIn" />
+            <TimeField Label="Departure" @bind-Value="_day.AmOut" />
+        </fieldset>
+        <fieldset class="grid grid-cols-2 gap-4">
+            <legend class="mb-2 text-lg font-bold text-pine">Afternoon</legend>
+            <TimeField Label="Arrival" @bind-Value="_day.PmIn" />
+            <TimeField Label="Departure" @bind-Value="_day.PmOut" />
+        </fieldset>
+        <label class="block text-sm font-medium">
+            Note
+            <input class="field" maxlength="40" placeholder="Holiday, absent, field work" @bind="_day.Note" />
+            <span class="mt-1 block font-normal text-ink/75">On a day without times, the note is written across the Form 48 row.</span>
+        </label>
+
+        <Notice Text="@_problem" IsProblem="true" />
+
+        <div class="flex flex-wrap gap-3">
+            <button type="submit" class="button button-primary flex-1">Save day</button>
+            @if (_exists)
+            {
+                <button type="button" class="button button-quiet" @onclick="Delete">
+                    <Icon Name="delete" Class="size-5" />
+                    @(_confirming ? "Tap again to delete" : "Delete")
+                </button>
+            }
+        </div>
+    </form>
+}
+
+@code {
+    [Parameter] public string Date { get; set; } = "";
+
+    private DateOnly _date;
+    private DayRecord? _day;
+    private bool _exists;
+    private bool _confirming;
+    private string? _problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _date = DateOnly.ParseExact(Date, "yyyy-MM-dd");
+        _day = await Database.GetDayAsync(_date);
+        _exists = _day.HasTimes || _day.Note != "";
+    }
+
+    private async Task Save()
+    {
+        _problem = await Database.SaveDayAsync(_day!);
+        if (_problem is null)
+            await JS.InvokeVoidAsync("ojt.back");
+    }
+
+    private async Task Delete()
+    {
+        if (!_confirming)
+        {
+            _confirming = true;
+            return;
+        }
+        await Database.DeleteDayAsync(Date);
+        await JS.InvokeVoidAsync("ojt.back");
+    }
+}

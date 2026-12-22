@@ -1,0 +1,12 @@
+<label class="block text-sm font-medium">
+    @Label
+    <input type="time" class="field" value="@TimeText.ToInput(Value)" @onchange="Change" />
+</label>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+
+    private Task Change(ChangeEventArgs e) => ValueChanged.InvokeAsync(TimeText.FromInput(e.Value as string));
+}

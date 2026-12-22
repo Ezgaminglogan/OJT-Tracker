@@ -1,0 +1,61 @@
+@inject IJSRuntime JS
+
+@* The day as a bundy-clock card: the same four columns as Form 48. *@
+<section aria-label="Time card" class="overflow-hidden rounded-b-2xl rounded-t-md border-t-8 border-amber bg-pine/10">
+    <div class="grid grid-cols-2 divide-x divide-pine/25">
+        @foreach (var (punch, label) in Slots)
+        {
+            var time = TimeOf(punch);
+            <a href="records/@Day.Date" class="min-h-20 border-b border-pine/25 px-3 py-3 -outline-offset-4!" aria-label="@label: @(time is { } t ? TimeText.ClockWithPeriod(t) : "not recorded"). Edit">
+                <span class="block text-sm @(punch == Next ? "font-bold" : "text-ink/75")">@label</span>
+                @if (time is { } minutes)
+                {
+                    <span @ref="_stamps[(int)punch]" class="condensed mt-1 inline-block -rotate-3 text-3xl whitespace-nowrap sm:text-2xl lg:text-3xl font-extrabold text-pine">
+                        @TimeText.ClockWithPeriod(minutes)
+                    </span>
+                }
+            </a>
+        }
+    </div>
+    <p class="flex justify-between px-4 py-3 text-sm">
+        <span>Hours today</span>
+        <strong>@TimeText.Duration(DtrCalculator.Rendered(Day))</strong>
+    </p>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public DayRecord Day { get; set; } = new();
+    [Parameter] public Punch? Next { get; set; }
+
+    private static readonly (Punch, string)[] Slots =
+    [
+        (Punch.AmIn, "Morning arrival"), (Punch.AmOut, "Morning departure"),
+        (Punch.PmIn, "Afternoon arrival"), (Punch.PmOut, "Afternoon departure"),
+    ];
+
+    private readonly ElementReference[] _stamps = new ElementReference[4];
+    private Punch? _justStamped;
+
+    public void Stamp(Punch punch)
+    {
+        _justStamped = punch;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_justStamped is { } punch && TimeOf(punch) is not null)
+        {
+            _justStamped = null;
+            await JS.InvokeVoidAsync("ojt.stamp", _stamps[(int)punch]);
+        }
+    }
+
+    private int? TimeOf(Punch punch) => punch switch
+    {
+        Punch.AmIn => Day.AmIn,
+        Punch.AmOut => Day.AmOut,
+        Punch.PmIn => Day.PmIn,
+        _ => Day.PmOut,
+    };
+}

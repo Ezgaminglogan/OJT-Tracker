@@ -1,0 +1,17 @@
+@* One status line. Problems and confirmations differ by icon and wording, not only by color. *@
+<div role="@(IsProblem ? "alert" : "status")">
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        <p class="flex items-center gap-3 rounded-xl p-3 text-sm font-medium @(IsProblem ? "bg-amber/30" : "bg-pine/10")">
+            <Icon Name="@(IsProblem ? "alert" : "done")" Class="size-5 shrink-0" />
+            <span class="flex-1">@Text</span>
+            @ChildContent
+        </p>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public bool IsProblem { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

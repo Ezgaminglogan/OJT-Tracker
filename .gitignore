@@ -1,0 +1,46 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+*.binlog
+*.log
+
+# Packages installed by bun
+node_modules/
+
+# Android packages and signing keys: never commit these
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+*.p12
+*.pfx
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.user
+*.suo
+local.properties
+
+# Local databases
+*.db
+*.db3
+*.db3-shm
+*.db3-wal
+*.sqlite
+
+# Editors and tools
+.vs/
+.idea/
+.vscode/
+.claude/settings.local.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

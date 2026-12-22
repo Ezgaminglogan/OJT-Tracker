@@ -1,0 +1,49 @@
+@import "tailwindcss" source("../../Components");
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+}
+
+/* The whole app uses these four colors; every tint is one of them with opacity. */
+@theme {
+  --color-*: initial;
+  --color-pine: #0e4a47;
+  --color-amber: #f5a623;
+  --color-mist: #f3f8f5;
+  --color-ink: #10272b;
+  --font-sans: "Archivo", sans-serif;
+}
+
+@layer base {
+  html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-mist font-sans text-ink antialiased; }
+  h1 { @apply outline-none; }
+  :focus-visible { @apply outline-3 outline-offset-2 outline-amber; }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+@layer components {
+  .button { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition active:scale-[.98] disabled:opacity-50; }
+  .button-primary { @apply bg-pine text-mist; }
+  .button-quiet { @apply bg-pine/10 text-pine; }
+  .field { @apply mt-1 block min-h-12 w-full rounded-lg border border-ink/50 bg-mist px-3 text-base text-ink; }
+}
+
+/* Phones held sideways. */
+@custom-variant short (@media (max-height: 30rem));
+
+/* Condensed numerals: stamped times, and Form 48 columns that must fit a phone. */
+@utility condensed {
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body { background: white; }
+  #blazor-error-ui { display: none !important; }
+}

@@ -1,0 +1,53 @@
+@implements IDisposable
+@inject IJSRuntime JS
+
+<div class="flex flex-col items-center gap-3">
+    <svg @ref="_dial" viewBox="0 0 200 200" class="size-36 md:size-56 short:size-24" aria-hidden="true">
+        <circle cx="100" cy="100" r="92" class="fill-mist/10 stroke-mist/20" stroke-width="6" />
+        @* Fills once every hour. *@
+        <circle cx="100" cy="100" r="92" pathLength="3600" transform="rotate(-90 100 100)" stroke-width="6" stroke-linecap="round"
+                class="fill-none stroke-amber" stroke-dasharray="@(_now.Minute * 60 + _now.Second) 3600" />
+        @for (var i = 0; i < 12; i++)
+        {
+            <line x1="100" y1="20" x2="100" y2="@(i % 3 == 0 ? 34 : 27)" transform="rotate(@(i * 30) 100 100)" class="stroke-mist" stroke-width="3" stroke-linecap="round" />
+        }
+        <line x1="100" y1="100" x2="100" y2="56" class="stroke-mist" stroke-width="8" stroke-linecap="round" transform="rotate(@Degrees(Seconds / 120) 100 100)" />
+        <line x1="100" y1="100" x2="100" y2="36" class="stroke-mist" stroke-width="5" stroke-linecap="round" transform="rotate(@Degrees(Seconds / 10) 100 100)" />
+        <line x1="100" y1="114" x2="100" y2="32" class="stroke-amber" stroke-width="2.5" stroke-linecap="round" transform="rotate(@Degrees(Seconds * 6) 100 100)" />
+        <circle cx="100" cy="100" r="6" class="fill-amber" />
+    </svg>
+    <p class="condensed text-5xl font-bold">@_now.ToString("h:mm")<span class="ml-2 text-2xl font-medium">@_now.ToString("tt")</span></p>
+</div>
+
+@code {
+    /// <summary>Raised when the minute changes, so the page can follow noon and midnight.</summary>
+    [Parameter] public EventCallback OnMinute { get; set; }
+
+    private readonly PeriodicTimer _timer = new(TimeSpan.FromSeconds(1));
+    private DateTime _now = DateTime.Now;
+    private ElementReference _dial;
+
+    private double Seconds => Math.Floor(_now.TimeOfDay.TotalSeconds);
+
+    private static string Degrees(double value) => (value % 360).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override void OnInitialized() => _ = Tick();
+
+    private async Task Tick()
+    {
+        while (await _timer.WaitForNextTickAsync())
+        {
+            var before = _now;
+            _now = DateTime.Now;
+            StateHasChanged();
+
+            if (before.Minute == _now.Minute && before.Date == _now.Date)
+                continue;
+            await OnMinute.InvokeAsync();
+            if (before.Hour != _now.Hour)
+                await JS.InvokeVoidAsync("ojt.hour", _dial);
+        }
+    }
+
+    public void Dispose() => _timer.Dispose();
+}

@@ -1,0 +1,14 @@
+{
+  "clock": "Clock01Icon",
+  "calendar": "Calendar03Icon",
+  "form": "File01Icon",
+  "settings": "Settings01Icon",
+  "time-in": "Login03Icon",
+  "time-out": "Logout03Icon",
+  "previous": "ArrowLeft01Icon",
+  "next": "ArrowRight01Icon",
+  "print": "PrinterIcon",
+  "done": "CheckmarkCircle02Icon",
+  "alert": "Alert02Icon",
+  "delete": "Delete02Icon"
+}

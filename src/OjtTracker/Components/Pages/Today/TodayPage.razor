@@ -1,0 +1,103 @@
+@page "/"
+@inject OjtDatabase Database
+
+<div class="sm:grid sm:min-h-full sm:grid-cols-2">
+    <div class="flex flex-col items-center justify-center gap-4 bg-pine p-5 text-mist sm:sticky sm:top-0 sm:h-dvh">
+        <h1 tabindex="-1" class="text-lg font-semibold">@DateTime.Now.ToString("dddd, d MMMM")</h1>
+        <LiveClock OnMinute="Refresh" />
+        @if (_day is not null)
+        {
+            <button type="button" class="button min-h-16 w-full max-w-sm bg-amber text-lg text-ink" disabled="@(_busy || _next is null)" @onclick="TimeInOrOut">
+                <Icon Name="@(_next is null ? "done" : IsArrival(_next) ? "time-in" : "time-out")" />
+                @(_next is null ? "Day complete" : IsArrival(_next) ? "Time in" : "Time out")
+            </button>
+        }
+    </div>
+
+    @if (_day is not null && _settings is not null)
+    {
+        <div class="mx-auto flex w-full max-w-lg flex-col justify-center p-5 md:p-8">
+            <div class="has-[p]:mb-5">
+                <Notice Text="@_message" IsProblem="_isProblem">
+                    @if (_undo is not null)
+                    {
+                        <button type="button" class="min-h-11 px-2 font-bold underline" @onclick="Undo">Undo</button>
+                    }
+                </Notice>
+                @if (_message is null && _next == Punch.AmOut && Now >= (_settings.RegularPmIn ?? 13 * 60))
+                {
+                    <Notice Text="No morning departure yet. If you forgot it, tap the card to fill it in before timing out." IsProblem="true" />
+                }
+            </div>
+            <TimeCard @ref="_card" Day="_day" Next="_next" />
+            <div class="mt-5"><HoursProgress Rendered="_total" Required="_settings.RequiredHours * 60" /></div>
+        </div>
+    }
+</div>
+
+@code {
+    private DayRecord? _day;
+    private OjtSettings? _settings;
+    private TimeCard? _card;
+    private int _total;
+    private bool _busy;
+    private string? _message;
+    private bool _isProblem;
+    private Punch? _undo;
+    private Punch? _next;
+
+    private static int Now => DateTime.Now.Hour * 60 + DateTime.Now.Minute;
+    private static bool IsArrival(Punch? punch) => punch is Punch.AmIn or Punch.PmIn;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _settings = await Database.GetSettingsAsync();
+        await Refresh();
+    }
+
+    private async Task Refresh()
+    {
+        var day = await Database.GetDayAsync(DateOnly.FromDateTime(DateTime.Now));
+        if (_day is not null && _day.Date != day.Date)
+            (_message, _undo) = (null, null);
+        _day = day;
+        _next = DtrCalculator.NextPunch(day, Now);
+        _total = await Database.GetTotalRenderedAsync();
+    }
+
+    private async Task TimeInOrOut()
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            // Read the day again: midnight or an edit may have passed since the last refresh.
+            await Refresh();
+            if (_next is not { } punch) return;
+
+            var now = Now;
+            DtrCalculator.Apply(_day!, punch, now);
+            var problem = await Database.SaveDayAsync(_day!);
+            _isProblem = problem is not null;
+            if (!_isProblem) _undo = punch;
+            _message = problem ?? $"{(IsArrival(punch) ? "Timed in" : "Timed out")} at {TimeText.ClockWithPeriod(now)}";
+            await Refresh();
+            if (!_isProblem) _card?.Stamp(punch);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task Undo()
+    {
+        if (_undo is not { } punch) return;
+        _undo = null;
+        await Refresh();
+        DtrCalculator.Apply(_day!, punch, null);
+        var problem = await Database.SaveDayAsync(_day!);
+        (_message, _isProblem) = (problem, problem is not null);
+        await Refresh();
+    }
+}

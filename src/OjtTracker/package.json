@@ -1,0 +1,15 @@
+{
+  "name": "ojt-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun Frontend/build.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@hugeicons/core-free-icons": "4.5.1",
+    "@tailwindcss/cli": "4.3.5",
+    "motion": "15.0.3",
+    "tailwindcss": "4.3.5"
+  }
+}
