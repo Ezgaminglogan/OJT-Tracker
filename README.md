@@ -55,16 +55,18 @@ OJT Tracker is an offline Android app for students recording their on-the-job tr
 
 <table>
   <tr>
+    <th>Splash</th>
     <th>Today</th>
     <th>Records</th>
     <th>Edit a day</th>
     <th>Form 48</th>
   </tr>
   <tr>
-    <td><img src="docs/images/today.png" width="210" alt="Today screen with a clock, a Time in button, the day's time card and a progress bar"></td>
-    <td><img src="docs/images/records.png" width="210" alt="Records screen listing each day of December with its times and total"></td>
-    <td><img src="docs/images/day.png" width="210" alt="Day editor with morning and afternoon arrival and departure times, and a note"></td>
-    <td><img src="docs/images/form-48.png" width="210" alt="Form 48 screen with the month's arrivals, departures and undertime"></td>
+    <td><img src="docs/images/splash.png" width="168" alt="Splash screen with the logo on a clock dial and a card reading Developed by Logan M. Panucat, with Portfolio and GitHub buttons"></td>
+    <td><img src="docs/images/today.png" width="168" alt="Today screen with a clock, a Time in button, the day's time card and a progress bar"></td>
+    <td><img src="docs/images/records.png" width="168" alt="Records screen listing each day of December with its times and total"></td>
+    <td><img src="docs/images/day.png" width="168" alt="Day editor with morning and afternoon arrival and departure times, and a note"></td>
+    <td><img src="docs/images/form-48.png" width="168" alt="Form 48 screen with the month's arrivals, departures and undertime"></td>
   </tr>
 </table>
 
@@ -74,7 +76,7 @@ The layout adapts to small phones, landscape and tablets:
   <img src="docs/images/tablet.png" width="720" alt="Tablet layout with the menu on the left, the clock in the middle and the time card on the right">
 </p>
 
-<sub>The names and times in these images are made up.</sub>
+<sub>The trainee names and times in these images are made up.</sub>
 
 ## How hours are counted
 
